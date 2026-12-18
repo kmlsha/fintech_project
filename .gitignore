@@ -20,3 +20,6 @@ scripts/
 
 # VS Code
 .vscode/
+
+# Data folder
+data/
