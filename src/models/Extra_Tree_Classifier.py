@@ -38,7 +38,10 @@ async def extra_tree_classifier_runner():
     # 5. Model pipeline
     model = Pipeline([
         ("preprocessor", preprocessor),
-        ("classifier", ExtraTreesClassifier(n_estimators=100, random_state=42)),
+        # if default ExtraTreesClassifier to be used.
+        ("classifier", ExtraTreesClassifier(n_estimators=100, random_state=42, stratify=y)),
+        # if balanced to be used, set class_weight to "balanced" in ExtraTreesClassifier
+        # ("classifier", ExtraTreesClassifier(n_estimators=100, class_weight="balanced", random_state=42))
     ])
 
     # 6. Train & Predict
