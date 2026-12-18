@@ -1,4 +1,22 @@
+# Environment variables
+.env
+.env.*
 .gitignore
-env
-/data
-/.draft
+
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Scripts
+scripts/
+.scripts/
+
+# VS Code
+.vscode/
