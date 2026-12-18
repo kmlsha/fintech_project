@@ -23,4 +23,4 @@ scripts/
 .vscode/
 
 # Data folder
-data/
+data/scripts/
