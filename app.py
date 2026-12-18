@@ -140,57 +140,18 @@ st.divider()
 
 if page == "Home":
 
-    st.header("🏠 Home Dashboard")
-
-    st.success("Welcome to Fintech Churn Prediction!")
+    st.header("🏠 Home Dashboard - Welcome to Fintech Churn Prediction!")
 
     st.markdown("""
     ### Project Overview
-
-    This application predicts customer savings dormancy
-    using three machine learning classification algorithms.
+    This application predicts which savings customers are likely to churn within the next 90 days based on historical dormancy patterns, using three machine learning classification algorithms
 
     **Machine Learning Models:**
 
-    - Logistic Regression
-    - Random Forest
-    - Extra Trees Classifier
-
-    ### Dashboard Features
-
-    - Individual model training
-    - Model performance evaluation
-    - Accuracy and classification metrics
-    - Risk bucket distribution
-    - Model comparison
-    - Customer risk analysis
+    - 📈 Logistic Regression
+    - 🌳 Random Forest
+    - 🌲 Extra Trees Classifier
     """)
-
-    st.divider()
-
-    st.subheader("Available Machine Learning Models")
-
-    col1, col2, col3 = st.columns(3)
-
-    col1.info("📈 Logistic Regression")
-    col2.info("🌳 Random Forest")
-    col3.info("🌲 Extra Trees Classifier")
-
-    if st.session_state.model_results is not None:
-
-        st.success("Model results are available.")
-
-        st.write(
-            "Navigate to Model Comparison to view the results."
-        )
-
-    else:
-
-        st.warning(
-            "No model results available. Train the models "
-            "from the Model Comparison page."
-        )
-
 
 # =========================================================
 # INDIVIDUAL MODEL PAGES
@@ -251,6 +212,8 @@ elif page == "Model Comparison and Churn Prediction":
 
     st.header("📊 Model Comparison & Churn Prediction")
 
+    st.subheader("We use 800,000 customers for training and 200,000 for testing (80/20 split).")
+
     st.write(
         "Compare all classification models across "
         "six evaluation metrics and customer risk categories."
@@ -305,8 +268,17 @@ elif page == "Model Comparison and Churn Prediction":
 
         st.subheader("📋 Performance Table")
 
+        display_df = df[[
+            "accuracy_percentage",
+            "precision",
+            "recall",
+            "f1_score",
+            "roc_auc",
+            "pr_auc"
+        ]]
+        
         st.dataframe(
-            df.style.format({
+            display_df.style.format({
                 "accuracy_percentage": "{:.2f}%",
                 "precision": "{:.4f}",
                 "recall": "{:.4f}",
