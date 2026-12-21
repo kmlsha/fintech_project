@@ -1,6 +1,8 @@
 import asyncio
+import numpy as np
 import pandas as pd
 import streamlit as st
+import plotly.express as px
 
 from src.models.base import common_runner
 
@@ -212,11 +214,10 @@ elif page == "Model Comparison and Churn Prediction":
 
     st.header("📊 Model Comparison & Churn Prediction")
 
-    st.subheader("We use 800,000 customers for training and 200,000 for testing (80/20 split).")
-
     st.write(
         "Compare all classification models across "
-        "six evaluation metrics and customer risk categories."
+        "six evaluation metrics and customer risk categories. "
+        "We use 800,000 customers for training and 200,000 for testing (80/20 split)."
     )
 
     st.divider()
@@ -276,9 +277,14 @@ elif page == "Model Comparison and Churn Prediction":
             "roc_auc",
             "pr_auc"
         ]]
-        
+
         st.dataframe(
-            display_df.style.format({
+            display_df.style
+            .highlight_max(
+                axis=0,
+                props="background-color: #6ab46f; color: #ffffff; font-weight: bold;"
+            )
+            .format({
                 "accuracy_percentage": "{:.2f}%",
                 "precision": "{:.4f}",
                 "recall": "{:.4f}",
@@ -307,6 +313,126 @@ elif page == "Model Comparison and Churn Prediction":
 
         st.divider()
 
+        # -------------------------------------------------
+        # BAR DISTRIBUTION
+        # -------------------------------------------------
+        st.subheader("Evaluation matrix - Bar chart Distribution")
+    
+        result = st.session_state.model_results
+
+        data = create_performance_dataframe(result)
+
+        df = pd.DataFrame(data).reset_index().rename(columns={
+            "index": "Model",
+            "accuracy_percentage": "Accuracy",
+            "precision": "Precision",
+            "recall": "Recall",
+            "f1_score": "F1 Score",
+            "roc_auc": "ROC AUC",
+            "pr_auc": "PR AUC",
+        })
+
+        model_display_names = {
+            "logistic_regression": "Logistic Regression",
+            "random_forest": "Random Forest",
+            "extra_tree_classifier": "Extra Trees Classifier",
+        }
+        df["Model"] = df["Model"].map(model_display_names).fillna(df["Model"])
+
+        # Accuracy comparison
+        st.subheader("1. Accuracy Comparison")
+
+        fig1 = px.bar(
+            df,
+            x="Model",
+            y="Accuracy",
+            color="Model",
+            text="Accuracy",
+            title="Model Accuracy Comparison"
+        )
+
+        fig1.update_traces(texttemplate="%{text:.2f}%")
+        st.plotly_chart(fig1, use_container_width=True)
+
+        # Precision, Recall and F1 Score
+        st.subheader("2. Precision, Recall and F1 Score")
+
+        performance_df = df.melt(
+            id_vars="Model",
+            value_vars=["Precision", "Recall", "F1 Score"],
+            var_name="Metric",
+            value_name="Score"
+        )
+
+        fig2 = px.bar(
+            performance_df,
+            x="Model",
+            y="Score",
+            color="Metric",
+            barmode="group",
+            text_auto=".3f",
+            title="Precision, Recall and F1 Score Comparison"
+        )
+
+        st.plotly_chart(fig2, use_container_width=True)
+
+        # ROC AUC and PR AUC
+        st.subheader("3. ROC-AUC and PR-AUC Comparison")
+
+        auc_df = df.melt(
+            id_vars="Model",
+            value_vars=["ROC AUC", "PR AUC"],
+            var_name="Metric",
+            value_name="Score"
+        )
+
+        fig3 = px.bar(
+            auc_df,
+            x="Model",
+            y="Score",
+            color="Metric",
+            barmode="group",
+            text_auto=".3f",
+            title="AUC Score Comparison"
+        )
+
+        st.plotly_chart(fig3, use_container_width=True)
+
+        # Risk bucket data
+        risk_data = risk_data.reset_index().rename(columns={
+            "index": "Risk Level"
+        })
+        risk_data = risk_data.melt(
+            id_vars="Risk Level",
+            var_name="Model",
+            value_name="Count"
+        )
+        risk_data["Model"] = risk_data["Model"].map(model_display_names).fillna(
+            risk_data["Model"]
+        )
+
+        st.subheader("4. Risk Bucket Distribution")
+
+        fig4 = px.bar(
+            risk_data,
+            x="Model",
+            y="Count",
+            color="Risk Level",
+            barmode="group",
+            text="Count",
+            title="Risk Category Distribution Across Models",
+            color_discrete_map={
+                "Low Risk": "green",
+                "Medium Risk": "orange",
+                "High Risk": "red"
+            }
+        )
+
+        st.plotly_chart(fig4, use_container_width=True)
+
+        st.success("Model evaluation dashboard generated successfully!")
+
+        st.divider()
         # -------------------------------------------------
         # RAW RESULTS
         # -------------------------------------------------

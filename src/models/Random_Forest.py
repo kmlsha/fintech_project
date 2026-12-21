@@ -40,9 +40,9 @@ async def random_forest_runner():
     model = Pipeline([
         ("preprocessor", preprocessor),
         # if default RandomForestClassifier to be used
-        ("classifier", RandomForestClassifier(n_estimators=100, random_state=42, stratify=y)),
+        # ("classifier", RandomForestClassifier(n_estimators=100, random_state=42)),
         # if balanced to be used, set class_weight to "balanced" in RandomForestClassifier
-        # ("classifier", RandomForestClassifier(n_estimators=100, class_weight="balanced", random_state=42))
+        ("classifier", RandomForestClassifier(n_estimators=100, class_weight="balanced", random_state=42))
     ])
 
     # 6. Train & Predict

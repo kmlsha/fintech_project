@@ -40,9 +40,9 @@ async def logistic_regression_runner():
     model = Pipeline([
         ("preprocessor", preprocessor),
         # if default LogisticRegression
-        ("classifier", LogisticRegression(random_state=42,stratify=y)),
+        # ("classifier", LogisticRegression(random_state=42, max_iter=1000)),
         # if balanced to be used, set class_weight to "balanced" in LogisticRegression
-        # ("classifier", LogisticRegression(class_weight="balanced",max_iter=1000,random_state=42,stratify=y))
+        ("classifier", LogisticRegression(class_weight="balanced",max_iter=1000,random_state=42))
     ])
 
     # 6. Train & Predict
