@@ -217,7 +217,7 @@ elif page == "Model Comparison and Churn Prediction":
     st.write(
         "Compare all classification models across "
         "six evaluation metrics and customer risk categories. "
-        "We use 800,000 customers for training and 200,000 for testing (80/20 split)."
+        "We use 80,000 customers for training and 20,000 for testing (80/20 split)."
     )
 
     st.divider()
